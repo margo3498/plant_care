@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{% if plant %}Редактировать{% else %}Новое растение{% endif %}{% endblock %}
+{% block content %}
+<div class="form-page">
+  <h1>{% if plant %}✏️ Редактировать{% else %}🌱 Новое растение{% endif %}</h1>
+  <form method="POST" class="plant-form">
+    <div class="form-row">
+      <div class="form-col">
+        <label>Название *</label>
+        <input type="text" name="name" required value="{{ plant.name if plant else '' }}">
+
+        <label>Вид</label>
+        <input type="text" name="species" value="{{ plant.species if plant else '' }}" placeholder="Monstera deliciosa">
+
+        <label>Семья</label>
+        <input type="text" name="family" value="{{ plant.family if plant else '' }}" placeholder="Ароидные">
+
+        <label>Местоположение</label>
+        <input type="text" name="location" value="{{ plant.location if plant else '' }}" placeholder="Подоконник, балкон...">
+
+        <label>Размер</label>
+        <input type="text" name="size" value="{{ plant.size if plant else '' }}" placeholder="Большое, среднее, маленькое">
+      </div>
+
+      <div class="form-col">
+        {% if plant %}
+        <label>Статус</label>
+        <select name="status">
+          <option value="healthy" {% if plant.status=='healthy' %}selected{% endif %}>🌿 Здоровое</option>
+          <option value="sick" {% if plant.status=='sick' %}selected{% endif %}>🤒 Болеет</option>
+          <option value="dormant" {% if plant.status=='dormant' %}selected{% endif %}>😴 Спит</option>
+        </select>
+        {% endif %}
+
+        <label>Дата посадки</label>
+        <input type="date" name="planted_at" value="{{ plant.planted_at.strftime('%Y-%m-%d') if plant and plant.planted_at else '' }}">
+
+        <label>Полив каждые (дней)</label>
+        <input type="number" name="water_interval" value="{{ plant.water_interval if plant else 3 }}" min="1">
+
+        <label>Подкормка каждые (дней)</label>
+        <input type="number" name="feed_interval" value="{{ plant.feed_interval if plant else 14 }}" min="1">
+
+        <label>URL фото</label>
+        <input type="text" name="image" value="{{ plant.image if plant else '' }}" placeholder="https://...">
+
+        <label>Материнское растение</label>
+        <select name="parent_id">
+          <option value="">— нет —</option>
+          {% for pp in parents %}
+            <option value="{{ pp.id }}" {% if plant and plant.parent_id == pp.id %}selected{% endif %}>{{ pp.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <label>Заметки</label>
+    <textarea name="notes" rows="4">{{ plant.notes if plant else '' }}</textarea>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-add-plant">💾 Сохранить</button>
+      <a href="{{ url_for('garden') }}" class="btn-cancel">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

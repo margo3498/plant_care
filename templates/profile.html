@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Профиль{% endblock %}
+{% block content %}
+<div class="page-light">
+  <!-- Шапка профиля -->
+  <div class="profile-header text-center">
+    <div class="profile-avatar">{{ current_user.avatar }}</div>
+    <h1>{{ current_user.username }}</h1>
+    <p class="profile-email">{{ current_user.email }}</p>
+    <div class="profile-stats">
+      <div class="profile-stat">
+        <strong>{{ plant_count }}</strong>
+        <span>растений</span>
+      </div>
+      <div class="profile-stat">
+        <strong>{{ event_count }}</strong>
+        <span>событий</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Мои растения -->
+  <div class="profile-section">
+    <h2 class="profile-section-title">🌱 Мои растения</h2>
+    {% if plants %}
+      <div class="profile-plants-grid">
+        {% for p in plants %}
+          <a href="{{ url_for('plant_detail', id=p.id) }}" class="profile-plant-card">
+            {% if p.image %}
+              <img src="{{ p.image }}" alt="{{ p.name }}">
+            {% else %}
+              <div class="profile-plant-noimg">🌿</div>
+            {% endif %}
+            <div class="profile-plant-info">
+              <strong>{{ p.name }}</strong>
+              {% if p.species %}<span>{{ p.species }}</span>{% endif %}
+              <span class="profile-plant-status status-{{ p.status }}">
+                {% if p.status == 'healthy' %}Здорово
+                {% elif p.status == 'sick' %}Болеет
+                {% elif p.status == 'dead' %}Погибло
+                {% elif p.status == 'dormant' %}Спит
+                {% else %}{{ p.status }}{% endif %}
+              </span>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="profile-empty">
+        <div class="profile-empty-icon">🪴</div>
+        <p>У вас пока нет растений</p>
+        <a href="{{ url_for('plant_new') }}" class="btn btn-primary">Добавить первое</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Последние события -->
+  <div class="profile-section">
+    <h2 class="profile-section-title">📋 Последние события</h2>
+    {% if events %}
+      <ul class="profile-events">
+        {% for e in events %}
+          <li class="profile-event">
+            <div class="profile-event-icon">
+              {% if e.event_type == 'water' %}💧
+              {% elif e.event_type == 'feed' %}🧪
+              {% elif e.event_type == 'spray' %}💦
+              {% elif e.event_type == 'repot' %}🪴
+              {% elif e.event_type == 'pest' %}🐛
+              {% elif e.event_type == 'trim' %}✂️
+              {% else %}📝{% endif %}
+            </div>
+            <div class="profile-event-body">
+              <strong>
+                {% if e.event_type == 'water' %}Полив
+                {% elif e.event_type == 'feed' %}Подкормка
+                {% elif e.event_type == 'spray' %}Опрыскивание
+                {% elif e.event_type == 'repot' %}Пересадка
+                {% elif e.event_type == 'pest' %}Обработка от вредителей
+                {% elif e.event_type == 'trim' %}Обрезка
+                {% else %}{{ e.event_type }}{% endif %}
+              </strong>
+              <span class="profile-event-plant">
+                {% if e.plant %}
+                  — <a href="{{ url_for('plant_detail', id=e.plant.id) }}">{{ e.plant.name }}</a>
+                {% endif %}
+              </span>
+              {% if e.comment %}
+                <p class="profile-event-comment">{{ e.comment }}</p>
+              {% endif %}
+            </div>
+            <div class="profile-event-date">
+              {{ e.created_at.strftime('%d.%m.%Y') }}
+              <span>{{ e.created_at.strftime('%H:%M') }}</span>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="profile-empty">
+        <div class="profile-empty-icon">📭</div>
+        <p>Пока нет ни одного события</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

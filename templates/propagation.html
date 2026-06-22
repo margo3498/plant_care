@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Размножение{% endblock %}
+{% block content %}
+<div class="page-light">
+  <h1>🪴 Размножение</h1>
+  <p>Создавайте новые растения и указывайте материнское в форме.</p>
+  <a href="{{ url_for('plant_new') }}" class="btn-add-plant">+ Добавить черенок</a>
+
+  {% if parents %}
+  <h2 style="margin-top:30px;">Материнские растения</h2>
+  {% for p in parents %}
+  <div class="propagation-card">
+    <h3><a href="{{ url_for('plant_detail', id=p.id) }}">🌿 {{ p.name }}</a></h3>
+    <div class="propagation-children">
+      {% for c in p.children %}
+        <a href="{{ url_for('plant_detail', id=c.id) }}" class="prop-chip">🌱 {{ c.name }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">🪴</div>
+    <p>Пока нет черенков</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

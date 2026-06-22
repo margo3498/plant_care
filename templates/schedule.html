@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}График ухода{% endblock %}
+
+{% block content %}
+<div class="page-light">
+  <h1>📅 График ухода</h1>
+  <div class="schedule-list">
+    {% for item in schedule %}
+    <div class="schedule-item {% if item.water_overdue %}overdue{% endif %}">
+      <div class="schedule-plant">
+        <a href="{{ url_for('plant_detail', id=item.plant.id) }}">🌿 {{ item.plant.name }}</a>
+      </div>
+      <div class="schedule-info">
+        💧
+        {% if item.next_water %}
+          {{ item.next_water.strftime('%d.%m') }}
+        {% else %}
+          Не запланирован
+        {% endif %}
+        {% if item.water_overdue %}
+          <span class="overdue-tag">пора!</span>
+        {% endif %}
+      </div>
+      <a href="{{ url_for('plant_action', id=item.plant.id, action='water') }}" class="action-btn">Полить</a>
+    </div>
+    {% else %}
+    <p>Добавьте растения в сад</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+

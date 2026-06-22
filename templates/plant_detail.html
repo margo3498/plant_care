@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ plant.name }}{% endblock %}
+{% block content %}
+<div class="detail-page">
+  <a href="{{ url_for('garden') }}" class="back-link">◄ Назад в сад</a>
+
+  <div class="detail-hero">
+    <div class="detail-img-box">
+      {% if plant.image %}<img src="{{ plant.image }}" alt="{{ plant.name }}">
+      {% else %}<div class="no-img-large">🌿</div>{% endif %}
+    </div>
+
+    <div class="detail-info">
+      <span class="detail-badge">{{ plant.family or 'Растение' }}</span>
+      <h1>{{ plant.name }}</h1>
+      {% if plant.species %}<p class="detail-species">{{ plant.species }}</p>{% endif %}
+
+      <div class="detail-stats">
+        <div class="stat-item"><span>📍</span> {{ plant.location or 'не указано' }}</div>
+        <div class="stat-item"><span>📏</span> {{ plant.size or 'не указан' }}</div>
+        <div class="stat-item"><span>📅</span> {{ plant.planted_at.strftime('%d.%m.%Y') if plant.planted_at else '—' }}</div>
+        <div class="stat-item"><span>💧</span> каждые {{ plant.water_interval }} дн.</div>
+      </div>
+
+      {% if next_water %}
+      <div class="next-care {% if next_water <= today %}overdue{% endif %}">
+        💧 Следующий полив: <strong>{{ next_water.strftime('%d.%m.%Y') }}</strong>
+        {% if next_water <= today %}<span>(пора!)</span>{% endif %}
+      </div>
+      {% endif %}
+
+      <div class="detail-actions">
+        <a href="{{ url_for('plant_action', id=plant.id, action='water') }}" class="action-btn">💧 Полить</a>
+        <a href="{{ url_for('plant_action', id=plant.id, action='feed') }}" class="action-btn">🧪 Подкормить</a>
+        <a href="{{ url_for('plant_action', id=plant.id, action='spray') }}" class="action-btn">💦 Опрыскать</a>
+        <a href="{{ url_for('plant_action', id=plant.id, action='repot') }}" class="action-btn">🪴 Пересадка</a>
+      </div>
+
+      <div class="detail-toolbar">
+        <a href="{{ url_for('plant_edit', id=plant.id) }}" class="btn-cancel">✏️ Изменить</a>
+        <a href="{{ url_for('plant_delete', id=plant.id) }}" class="btn-cancel danger" onclick="return confirm('Удалить?')">🗑 Удалить</a>
+      </div>
+    </div>
+  </div>
+
+  {% if plant.notes %}
+  <div class="detail-notes">
+    <h3>📝 Заметки</h3>
+    <p>{{ plant.notes }}</p>
+  </div>
+  {% endif %}
+
+  <div class="detail-events">
+    <h3>📖 История ухода</h3>
+    {% for e in events %}
+    <div class="event-row">
+      <span class="event-date">{{ e.created_at.strftime('%d.%m %H:%M') }}</span>
+      <span class="event-type">{{ e.event_type }}</span>
+    </div>
+    {% else %}
+    <p style="color:#999;">Событий пока нет</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

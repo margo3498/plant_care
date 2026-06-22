@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Хотелки{% endblock %}
+{% block content %}
+<div class="page-light">
+  <h1>💚 Хотелки</h1>
+
+  <form method="POST" action="{{ url_for('wishlist_add') }}" class="wish-form">
+    <input type="text" name="name" required placeholder="Название растения мечты...">
+    <input type="text" name="notes" placeholder="Заметки...">
+    <select name="priority">
+      <option value="high">🔴 Очень хочу</option>
+      <option value="medium" selected>🟡 Хочу</option>
+      <option value="low">🟢 Потом</option>
+    </select>
+    <button class="btn-add-plant">+</button>
+  </form>
+
+  <div class="wish-list">
+    {% for w in wishes %}
+    <div class="wish-card {% if w.bought %}bought{% endif %}">
+      <a href="{{ url_for('wishlist_toggle', id=w.id) }}" class="wish-check">{% if w.bought %}✅{% else %}⬜{% endif %}</a>
+      <div class="wish-info">
+        <strong>{{ w.name }}</strong>
+        {% if w.notes %}<span>{{ w.notes }}</span>{% endif %}
+      </div>
+      <span class="wish-prio">
+        {% if w.priority=='high' %}🔴{% elif w.priority=='medium' %}🟡{% else %}🟢{% endif %}
+      </span>
+      <a href="{{ url_for('wishlist_delete', id=w.id) }}" class="wish-del">🗑</a>
+    </div>
+    {% else %}<p>Список пуст</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

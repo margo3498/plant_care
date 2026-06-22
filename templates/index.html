@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}PlantCare — Главная{% endblock %}
+{% block content %}
+
+<!-- HERO с монстерой -->
+<div class="hero-wrapper">
+  <img src="/static/images/leaves-top.png" alt="" class="hero-leaves-top">
+
+  <section class="hero-monstera">
+
+    <!-- ЛЕВАЯ КОЛОНКА -->
+    <div class="hero-left">
+      <div class="hero-badge">
+        Добро пожаловать в PlantCare
+      </div>
+
+      <h1 class="hero-title">
+        Твой умный помощник<br>
+        в заботе о растениях.
+      </h1>
+
+      <p class="hero-desc">
+        Следи за поливом, веди журнал ухода, планируй пересадку
+        и наблюдай как растёт твой зелёный мир
+      </p>
+
+      <div class="hero-actions">
+        {% if not current_user.is_authenticated %}
+          <a href="{{ url_for('register') }}" class="btn-hero-primary">🌿 Начать бесплатно</a>
+          <a href="{{ url_for('login') }}" class="btn-hero-outline">Войти</a>
+        {% else %}
+          <a href="{{ url_for('plant_new') }}" class="btn-hero-primary">🌿 Добавить растение</a>
+          <a href="{{ url_for('garden') }}" class="btn-hero-outline">Мой сад</a>
+        {% endif %}
+      </div>
+
+      <div class="hero-features">
+        <div class="hero-feat">
+          <div class="hero-feat-icon">
+            <img src="/static/images/feat-smart.png" alt="">
+          </div>
+          <div>
+            <strong>Умный уход</strong>
+            <span>Напоминания и советы<br>для каждого растения</span>
+          </div>
+        </div>
+        <div class="hero-feat">
+          <div class="hero-feat-icon">
+            <img src="/static/images/feat-growth.png" alt="">
+          </div>
+          <div>
+            <strong>Рост и развитие</strong>
+            <span>Отслеживай прогресс<br>и изменения</span>
+          </div>
+        </div>
+        <div class="hero-feat">
+          <div class="hero-feat-icon">
+            <img src="/static/images/feat-safe.png" alt="">
+          </div>
+          <div>
+            <strong>Надёжно</strong>
+            <span>Твои данные<br>под защитой</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- /ЛЕВАЯ КОЛОНКА -->
+
+    <!-- ПРАВАЯ КОЛОНКА -->
+    <div class="hero-right">
+      <img src="/static/images/monstera.jpg" alt="Monstera" class="hero-monstera-img">
+      <div class="hero-floating-card">
+        <span class="floating-icon">🌿</span>
+        <div>
+          <strong>Сегодня отличный день</strong>
+          <span>для заботы о растениях</span>
+        </div>
+      </div>
+    </div>
+    <!-- /ПРАВАЯ КОЛОНКА -->
+
+  </section>
+</div>
+
+<!-- БЫСТРЫЕ ДЕЙСТВИЯ -->
+<h2 class="section-title">Быстрые действия</h2>
+<div class="quick-actions">
+  <a href="{{ url_for('schedule') if current_user.is_authenticated else url_for('register') }}" class="quick-card">
+    <div class="quick-icon">🚿</div>
+    <h3>Расписание полива</h3>
+    <p>Узнай, когда и сколько поливать растения</p>
+    <span class="quick-arrow">→</span>
+  </a>
+
+  <a href="{{ url_for('journal') if current_user.is_authenticated else url_for('register') }}" class="quick-card">
+    <div class="quick-icon">📖</div>
+    <h3>Журнал ухода</h3>
+    <p>История всех действий с твоими растениями</p>
+    <span class="quick-arrow">→</span>
+  </a>
+
+  <a href="{{ url_for('propagation') if current_user.is_authenticated else url_for('register') }}" class="quick-card">
+    <div class="quick-icon">🌱</div>
+    <h3>Размножение</h3>
+    <p>Отслеживай черенки и отростки</p>
+    <span class="quick-arrow">→</span>
+  </a>
+
+  <a href="{{ url_for('wishlist') if current_user.is_authenticated else url_for('register') }}" class="quick-card">
+    <div class="quick-icon">💚</div>
+    <h3>Хотелки</h3>
+    <p>Список растений мечты и желания</p>
+    <span class="quick-arrow">→</span>
+  </a>
+
+  <a href="{{ url_for('expenses') if current_user.is_authenticated else url_for('register') }}" class="quick-card">
+    <div class="quick-icon">💰</div>
+    <h3>Учёт расходов</h3>
+    <p>Планируй бюджет на растения и уход</p>
+    <span class="quick-arrow">→</span>
+  </a>
+</div>
+
+{% if current_user.is_authenticated %}
+<!-- СЕГОДНЯ -->
+<div class="today-grid">
+  <div class="today-card">
+    <h3 class="today-title">Что нужно сделать <span class="today-badge">{{ needs_water|length + needs_feed|length }}</span></h3>
+    {% if needs_water or needs_feed %}
+      {% for p in needs_water %}
+        <div class="today-row">
+          <span>💧 Полить <strong>{{ p.name }}</strong></span>
+          <a href="{{ url_for('plant_action', id=p.id, action='water') }}" class="today-btn">Сделать</a>
+        </div>
+      {% endfor %}
+      {% for p in needs_feed %}
+        <div class="today-row">
+          <span>🧪 Подкормить <strong>{{ p.name }}</strong></span>
+          <a href="{{ url_for('plant_action', id=p.id, action='feed') }}" class="today-btn">Сделать</a>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p style="color:var(--text-light); padding:15px 0;">✅ Все задачи выполнены! Отличная работа 🌿</p>
+    {% endif %}
+  </div>
+
+  <div class="today-card">
+    <h3 class="today-title">Ближайшие напоминания <span class="today-badge alt">{{ plants|length }}</span></h3>
+    {% for p in plants[:5] %}
+    <div class="today-row">
+      <a href="{{ url_for('plant_detail', id=p.id) }}">🌿 {{ p.name }}</a>
+      <span style="color:var(--text-light); font-size:13px;">{{ p.location or 'без места' }}</span>
+    </div>
+    {% endfor %}
+    <div style="text-align:right; margin-top:10px;">
+      <a href="{{ url_for('garden') }}" style="font-size:13px;">Посмотреть все →</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

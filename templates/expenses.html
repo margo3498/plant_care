@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Расходы{% endblock %}
+{% block content %}
+<div class="page-light">
+  <h1>💰 Расходы</h1>
+
+  <div class="expense-summary">
+    <div class="expense-total">
+      <div class="expense-total-label">Всего потрачено</div>
+      <div class="expense-total-amount">{{ total|int }} ₽</div>
+    </div>
+    <div class="expense-cats-grid">
+      {% for c, a in by_category.items() %}
+      <div class="expense-cat-card">
+        <span class="cat-name">{{ c }}</span>
+        <span class="cat-amount">{{ a|int }} ₽</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <form method="POST" action="{{ url_for('expenses_add') }}" class="wish-form">
+    <select name="category">
+      <option>🌱 Растения</option>
+      <option>🪴 Горшки</option>
+      <option>🪨 Грунт</option>
+      <option>🧪 Удобрения</option>
+      <option>🔧 Инструменты</option>
+    </select>
+    <input type="text" name="name" required placeholder="Что купили...">
+    <input type="number" step="0.01" name="amount" required placeholder="Сумма ₽">
+    <button class="btn-add-plant">+</button>
+  </form>
+
+  <div class="expense-list">
+    {% for e in expenses %}
+    <div class="expense-row">
+      <span class="exp-cat">{{ e.category }}</span>
+      <strong>{{ e.name }}</strong>
+      <span class="exp-amount">{{ e.amount|int }} ₽</span>
+      <span class="exp-date">{{ e.created_at.strftime('%d.%m.%Y') }}</span>
+      <a href="{{ url_for('expenses_delete', id=e.id) }}">🗑</a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

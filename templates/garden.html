@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Мой сад{% endblock %}
+{% block content %}
+
+<div class="garden-page">
+  <div class="garden-header">
+    <div>
+      <h1 class="garden-title">Мой сад</h1>
+      <p class="garden-subtitle">Всего растений: {{ plants|length }}</p>
+    </div>
+    <a href="{{ url_for('plant_new') }}" class="btn-add-plant">+ Добавить растение</a>
+  </div>
+
+  <div class="garden-filters">
+    <span class="filter-label">Статус:</span>
+    <a href="{{ url_for('garden') }}" {% if not current_status %}class="active"{% endif %}>Все</a>
+    <a href="{{ url_for('garden', status='healthy') }}" {% if current_status=='healthy' %}class="active"{% endif %}>🌿 Здоровые</a>
+    <a href="{{ url_for('garden', status='sick') }}" {% if current_status=='sick' %}class="active"{% endif %}>🤒 Болеют</a>
+    <a href="{{ url_for('garden', status='dormant') }}" {% if current_status=='dormant' %}class="active"{% endif %}>😴 Спят</a>
+  </div>
+
+  {% if plants %}
+  <div class="garden-section-title">
+    <span class="bracket-left">⌐</span>
+    Мои растения
+    <span class="bracket-right">¬</span>
+  </div>
+
+  <div class="garden-grid">
+    {% for p in plants %}
+    <a href="{{ url_for('plant_detail', id=p.id) }}" class="garden-card-link">
+      <div class="garden-card">
+        <div class="garden-card-img">
+          {% if p.image %}
+            <img src="{{ p.image }}" alt="{{ p.name }}">
+          {% else %}
+            <div class="no-img-dark">🌿</div>
+          {% endif %}
+        </div>
+        <div class="garden-card-body">
+          <h3>{{ p.name }}</h3>
+          <p class="garden-card-meta">{{ p.species or 'Без вида' }}</p>
+          <div class="garden-card-bottom">
+            <span class="garden-card-loc">📍 {{ p.location or 'нет места' }}</span>
+            <span class="garden-card-bag">🛒</span>
+          </div>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">🌱</div>
+    <h2>Сад пуст</h2>
+    <p>Добавьте своё первое растение и начните путь садовода</p>
+    <a href="{{ url_for('plant_new') }}" class="btn-add-plant">+ Добавить растение</a>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

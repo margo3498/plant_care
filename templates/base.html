@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}PlantCare{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="{{ url_for('index') }}" class="logo">
+    <img src="/static/images/logo.png" alt="PlantCare">
+  </a>
+
+  <nav>
+    <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}class="active"{% endif %}>
+      <img src="/static/images/icon-home.png" alt="" class="nav-icon"> Главная
+    </a>
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('garden') }}" {% if request.endpoint in ['garden','plant_detail','plant_new','plant_edit'] %}class="active"{% endif %}>
+        <img src="/static/images/icon-garden.png" alt="" class="nav-icon"> Мой сад
+      </a>
+      <a href="{{ url_for('schedule') }}" {% if request.endpoint == 'schedule' %}class="active"{% endif %}>
+        <img src="/static/images/icon-water.png" alt="" class="nav-icon"> График ухода
+        {% if water_alert > 0 %}<span class="badge">{{ water_alert }}</span>{% endif %}
+      </a>
+      <a href="{{ url_for('journal') }}" {% if request.endpoint == 'journal' %}class="active"{% endif %}>
+        <img src="/static/images/icon-journal.png" alt="" class="nav-icon"> Журнал
+      </a>
+      <a href="{{ url_for('wishlist') }}" {% if request.endpoint == 'wishlist' %}class="active"{% endif %}>
+        <img src="/static/images/icon-heart.png" alt="" class="nav-icon"> Хотелки
+      </a>
+      <a href="{{ url_for('expenses') }}" {% if request.endpoint == 'expenses' %}class="active"{% endif %}>
+        <img src="/static/images/icon-money.png" alt="" class="nav-icon"> Расходы
+      </a>
+      <a href="{{ url_for('propagation') }}" {% if request.endpoint == 'propagation' %}class="active"{% endif %}>
+        <img src="/static/images/icon-cutting.png" alt="" class="nav-icon"> Размножение
+      </a>
+    {% endif %}
+  </nav>
+
+  {% if current_user.is_authenticated %}
+  <div class="sidebar-promo">
+    <a href="{{ url_for('plant_new') }}" class="promo-plus">+</a>
+    <div class="promo-icon">🪴</div>
+    <strong>Добавьте<br>свои растения</strong>
+    <span>Создайте список и получайте персональные советы</span>
+  </div>
+  {% endif %}
+
+  <div class="user-block">
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('profile') }}">{{ current_user.avatar }} {{ current_user.username }}</a>
+      <a href="{{ url_for('logout') }}">🚪 Выход</a>
+    {% else %}
+      <a href="{{ url_for('login') }}">🔑 Вход</a>
+      <a href="{{ url_for('register') }}">📝 Регистрация</a>
+    {% endif %}
+  </div>
+</aside>
+
+<main class="main">
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}<div class="flash-messages">{% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}</div>{% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+  <div class="footer">🌿 PlantCare © 2026 — Заботься о растениях с любовью</div>
+</main>
+
+</body>
+</html>

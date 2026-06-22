@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Журнал{% endblock %}
+{% block content %}
+<div class="page-light">
+  <div class="page-header">
+    <h1>📖 Журнал событий</h1>
+    <a href="{{ url_for('journal_export') }}" class="btn-cancel">📥 Экспорт CSV</a>
+  </div>
+
+  <div class="garden-filters">
+    <a href="{{ url_for('journal') }}" {% if not current_type %}class="active"{% endif %}>Все</a>
+    <a href="{{ url_for('journal', type='water') }}" {% if current_type=='water' %}class="active"{% endif %}>💧 Полив</a>
+    <a href="{{ url_for('journal', type='feed') }}" {% if current_type=='feed' %}class="active"{% endif %}>🧪 Подкормка</a>
+    <a href="{{ url_for('journal', type='repot') }}" {% if current_type=='repot' %}class="active"{% endif %}>🪴 Пересадка</a>
+  </div>
+
+  <div class="journal-list">
+    {% for e in events %}
+    <div class="journal-item">
+      <div class="journal-icon">
+        {% if e.event_type=='water' %}💧{% elif e.event_type=='feed' %}🧪{% elif e.event_type=='spray' %}💦{% elif e.event_type=='repot' %}🪴{% else %}📝{% endif %}
+      </div>
+      <div class="journal-body">
+        <a href="{{ url_for('plant_detail', id=e.plant.id) }}"><strong>{{ e.plant.name }}</strong></a> — {{ e.event_type }}
+        {% if e.comment %}<br><span style="color:#999;">{{ e.comment }}</span>{% endif %}
+      </div>
+      <div class="journal-date">{{ e.created_at.strftime('%d.%m.%Y %H:%M') }}</div>
+    </div>
+    {% else %}<p>Событий нет</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}
